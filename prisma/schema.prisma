@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Uzytkownik {
+  id     Int     @id @default(autoincrement())
+  email  String  @unique
+  haslo  String
+  rola   String  @default("user")
+  oceny  Ocena[]
+}
+
+model Gra {
+  id        Int     @id @default(autoincrement())
+  tytul     String
+  kategoria String
+  opis      String
+  oceny     Ocena[]
+}
+
+model Ocena {
+  id           Int        @id @default(autoincrement())
+  wartosc      Int
+  graId        Int
+  gra          Gra        @relation(fields: [graId], references: [id])
+  uzytkownikId Int
+  uzytkownik   Uzytkownik @relation(fields: [uzytkownikId], references: [id])
+
+  @@unique([graId, uzytkownikId])
+}
+
+
+
