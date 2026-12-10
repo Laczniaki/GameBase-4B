@@ -9,3 +9,14 @@
 - Tailwind CSS
 - responsywność css
 - grid itp
+
+## Jakub kopinski
+Daj 'use client' na samej górze i zaimportuj useState
+
+Zrób osobny stan (useState) na każdy filtr, np. nazwa/szukana fraza, rodzaj/kategoria, minimalny rating, długość czy data/dana
+
+Dodaj pola i kontrolki do zmiany tych stanów (np. <input>, <select> albo przyciski)
+
+Przefiltruj tablicę przez .filter(...), łącząc warunki (np. pasuje nazwa/fraza, kategoria jest zgodna lub wybrano 'Wszystkie', rating jest >= wybranego, długość pasuje)
+
+Zwróć przefiltrowaną listę (a przy braku dopasowań pokaż krótki komunikat, np. brak wyników)
