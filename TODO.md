@@ -25,3 +25,6 @@ Zwróć przefiltrowaną listę (a przy braku dopasowań pokaż krótki komunikat
 - Zaprojektowanie wyglądu formularza.
 - Walidacja poprawności wprowadzanych danych.
 - Dodanie możliwości oceniania gier i wystawiania opinii.
+
+## Krystian Wróblewski
+- omega szpont login bd WOOOOOOW
