@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/Uzytkownik.ts'
-export type * from './models/Gra.ts'
-export type * from './models/Ocena.ts'
-export type * from './commonInputTypes.ts'
+export type * from './models/Uzytkownik'
+export type * from './models/Gra'
+export type * from './models/Ocena'
+export type * from './commonInputTypes'
