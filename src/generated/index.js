@@ -27,7 +27,7 @@ const {
   Public,
   getRuntime,
   createParam,
-} = require('./runtime/binary.js')
+} = require('./runtime/library.js')
 
 
 const Prisma = {}
@@ -142,11 +142,11 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/home/krystian/GameBase/src/generated",
+      "value": "/home/khenzii/programming/GameBase-4B/src/generated",
       "fromEnvVar": null
     },
     "config": {
-      "engineType": "binary"
+      "engineType": "library"
     },
     "binaryTargets": [
       {
@@ -156,7 +156,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/home/krystian/GameBase/prisma/schema.prisma",
+    "sourceFilePath": "/home/khenzii/programming/GameBase-4B/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
@@ -207,7 +207,7 @@ config.engineWasm = undefined
 config.compilerWasm = undefined
 
 
-const { warnEnvConflicts } = require('./runtime/binary.js')
+const { warnEnvConflicts } = require('./runtime/library.js')
 
 warnEnvConflicts({
     rootEnvPath: config.relativeEnvPaths.rootEnvPath && path.resolve(config.dirname, config.relativeEnvPaths.rootEnvPath),
@@ -219,8 +219,8 @@ exports.PrismaClient = PrismaClient
 Object.assign(exports, Prisma)
 
 // file annotations for bundling tools to include these files
-path.join(__dirname, "query-engine-linux-nixos");
-path.join(process.cwd(), "src/generated/query-engine-linux-nixos")
+path.join(__dirname, "libquery_engine-linux-nixos.so.node");
+path.join(process.cwd(), "src/generated/libquery_engine-linux-nixos.so.node")
 // file annotations for bundling tools to include these files
 path.join(__dirname, "schema.prisma");
 path.join(process.cwd(), "src/generated/schema.prisma")

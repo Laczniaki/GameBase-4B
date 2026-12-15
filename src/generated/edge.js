@@ -141,11 +141,11 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/home/krystian/GameBase/src/generated",
+      "value": "/home/khenzii/programming/GameBase-4B/src/generated",
       "fromEnvVar": null
     },
     "config": {
-      "engineType": "binary"
+      "engineType": "library"
     },
     "binaryTargets": [
       {
@@ -155,7 +155,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/home/krystian/GameBase/prisma/schema.prisma",
+    "sourceFilePath": "/home/khenzii/programming/GameBase-4B/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
