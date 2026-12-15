@@ -49,29 +49,22 @@ export async function POST(request) {
 }
 
 export async function GET(request) {
-    const id = request.nextUrl.searchParams.get("id");
-    const idSpecified = id !== null;
-
-    if (idSpecified) {
-        const game = await prisma.gra.findUnique({
-            where: { id: Number(id) },
-        });
-
-        if (!game)
-            return NextResponse.json(
-                { error: "Game not found." },
-                { status: 404 },
-            );
-
-        return NextResponse.json(
-            { game },
-            { status: 200 },
-        );
-    }
-
     const games = await prisma.gra.findMany();
+    const averages = await prisma.ocena.groupBy({
+        by: ["graId"],
+        _avg: { wartosc: true },
+    });
+
+    const averageMap = new Map(
+        averages.map((a) => [a.graId, a._avg.wartosc])
+    );
+    const result = games.map((game) => ({
+        ...game,
+        averageRating: averageMap.get(game.id) ?? 0,
+    }));
+
     return NextResponse.json(
-        { games },
+        { games: result },
         { status: 200 },
     );
 }
