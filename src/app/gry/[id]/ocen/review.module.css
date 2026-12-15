@@ -1,0 +1,144 @@
+
+.container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: #f0f6fc;
+}
+
+.card {
+  width: 100%;
+  max-width: 560px;
+  padding: 40px;
+  background: white;
+  border-radius: 22px;
+  box-shadow: 0 10px 40px rgba(40, 70, 100, 0.08);
+}
+
+.back {
+  display: inline-block;
+  color: #64748b;
+  text-decoration: none;
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+.back:hover {
+  color: #2563eb;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: #eaf2ff;
+  color: #3977d5;
+  font-size: 30px;
+  margin-bottom: 15px;
+}
+
+.subtitle {
+  color: #6486b2;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.header h1 {
+  font-size: 32px;
+  color: #1e293b;
+  margin: 10px 0;
+}
+
+.description {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #dce5f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.field select:focus,
+.field textarea:focus {
+  border-color: #6094e8;
+  box-shadow: 0 0 0 3px rgba(96, 148, 232, 0.12);
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.submit {
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
+  background: #3977d5;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.submit:hover {
+  background: #2863bd;
+  transform: translateY(-2px);
+}
+
+.footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 25px 20px;
+  }
+
+  .header h1 {
+    font-size: 27px;
+  }
+}
