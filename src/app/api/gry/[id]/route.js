@@ -15,15 +15,27 @@ export async function GET(request, { params }) {
     const game = await prisma.gra.findUnique({
         where: { id: idInt },
     });
-    
+
     if (!game)
         return NextResponse.json(
             { error: "Game not found." },
             { status: 404 },
         );
-    
+
+    const averages = await prisma.ocena.groupBy({
+        by: ["graId"],
+        _avg: { wartosc: true },
+    });
+    const averageMap = new Map(
+        averages.map((a) => [a.graId, a._avg.wartosc])
+    );
+    const result = {
+        ...game,
+        averageRating: averageMap.get(game.id) ?? 0,
+    };
+
     return NextResponse.json(
-        { game },
+        { game: result },
         { status: 200 },
     );
 }

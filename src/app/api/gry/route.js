@@ -50,8 +50,21 @@ export async function POST(request) {
 
 export async function GET(request) {
     const games = await prisma.gra.findMany();
+    const averages = await prisma.ocena.groupBy({
+        by: ["graId"],
+        _avg: { wartosc: true },
+    });
+
+    const averageMap = new Map(
+        averages.map((a) => [a.graId, a._avg.wartosc])
+    );
+    const result = games.map((game) => ({
+        ...game,
+        averageRating: averageMap.get(game.id) ?? 0,
+    }));
+
     return NextResponse.json(
-        { games },
+        { games: result },
         { status: 200 },
     );
 }
