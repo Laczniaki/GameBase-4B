@@ -25,7 +25,8 @@ export default function RejestracjaPage() {
     }
 
     try {
-      setMessage("Konto utworzone!");
+      // TODO: ta funkcja nie istnieje, dodac pozniej jakiegos pop-upa ig
+      // setMessage("Konto utworzone!");
       router.push("/login");
     } catch (error) {
       console.error("[REJESTRACJA] Błąd:", error);
