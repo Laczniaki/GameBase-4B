@@ -2,7 +2,7 @@ import "dotenv/config";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import bcrypt from "bcryptjs";
-import prisma from "../src/lib/prisma.js";
+import prisma from "../src/app/lib/prisma.js";
 
 const rl = createInterface({ input: stdin, output: stdout });
 
