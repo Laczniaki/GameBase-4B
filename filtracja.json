@@ -1,0 +1,96 @@
+SZPOOOONT~!!!! OMEGA TEMPLEOS MOVE!!! BRILLIANT!!!!
+"use client";
+
+import { useState } from "react";
+const GRY_MOCK = [
+{
+    id: 1,
+    tytul: "Hades",
+    kategoria: "Roguelike",
+    opis: "Dynamiczne wypady z podziemi greckich bóstw, szybka walka i świetna fabuła.",
+  },
+  {
+    id: 2,
+    tytul: "Disco Elysium",
+    kategoria: "RPG",
+    opis: "Gra detektywistyczna nastawiona na dialogi, śledztwo i wybory bez klasycznej walki.",
+  },
+  {
+    id: 3,
+    tytul: "Celeste",
+    kategoria: "Platformówka",
+    opis: "Wymagająca i satysfakcjonująca gra zręcznościowa o wspinaczce na górę.",
+  },
+  {
+    id: 4,
+    tytul: "Slay the Spire",
+    kategoria: "Karcianka",
+    opis: "Budowanie talii kart i walka turowa w drodze na szczyt wieży.",
+  },
+  {
+    id: 5,
+    tytul: "Subnautica",
+    kategoria: "Survival",
+    opis: "Przetrwanie i odkrywanie tajemnic podwodnego oceanu na obcej planecie.",
+  },
+  {
+    id: 6,
+    tytul: "Vampire Survivors",
+    kategoria: "Akcja",
+    opis: "Szybka gra, w której odpierasz fale potworów i ulepszasz arsenał.",
+  },
+  {
+    id: 7,
+    tytul: "It Takes Two",
+    kategoria: "Kooperacja",
+    opis: "Przygodówka stworzona do gry we dwójkę z różnorodnymi mechanikami na każdym etapie.",
+  },
+  {
+    id: 8,
+    tytul: "Dave the Diver",
+    kategoria: "Symulacja",
+    opis: "W dzień nurkujesz i łowisz ryby, a wieczorem prowadzisz restaurację sushi.",
+  },
+  {
+    id: 9,
+    tytul: "cs2",
+    kategoria: "fps",
+    opis: "strzelanka.",
+  },
+  {
+    id: 10,
+    tytul: "Civilization VI",
+    kategoria: "Strategia",
+    opis: "Turowa strategia, w której rozwijasz cywilizację od starożytności po współczesność.",
+  },
+  {
+    id: 11,
+    tytul: "Forza Horizon 5",
+    kategoria: "Wyścigi",
+    opis: "Dynamiczne wyścigi w otwartym świecie z dużą liczbą samochodów.",
+  },
+  {
+    id: 12,
+    tytul: "EA Sports FC",
+    kategoria: "Sportowe",
+    opis: "Gra piłkarska z meczami ligowymi, turniejami i trybami kariery.",
+  },
+  {
+    id: 13,
+    tytul: "Portal 2",
+    kategoria: "Logiczne",
+    opis: "Gra logiczna oparta na zagadkach przestrzennych i portalami.",
+  },
+  {
+    id: 14,
+    tytul: "Resident Evil 4",
+    kategoria: "Horror",
+    opis: "Mroczna przygoda pełna napięcia, walki o przetrwanie i niepokojącego klimatu.",
+  },
+  {
+    id: 15,
+    tytul: "The Witcher 3",
+    kategoria: "Przygodowe",
+    opis: "Rozbudowana opowieść w otwartym świecie z polowaniem na potwory i wyborami.",
+  },
+];
