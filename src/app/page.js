@@ -1,69 +1,183 @@
-import Image from "next/image";
+import Link from "next/link";
+import prisma from "./lib/prisma";
+import styles from "./home.module.css";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+
+async function getGames() {
+  try {
+    const games = await prisma.gra.findMany({
+      include: {
+        oceny: {
+          select: { wartosc: true },
+        },
+      },
+      orderBy: { id: "desc" },
+    });
+
+    return games.map((game) => {
+      const count = game.oceny.length;
+      const avg = count
+        ? game.oceny.reduce((sum, r) => sum + r.wartosc, 0) / count
+        : 0;
+      return {
+        id: game.id,
+        tytul: game.tytul,
+        kategoria: game.kategoria,
+        opis: game.opis,
+        averageRating: avg,
+        ratingsCount: count,
+      };
+    });
+  } catch (error) {
+    console.error("Nie udało się pobrać gier na stronę główną:", error);
+    return [];
+  }
+}
+
+function formatRating(value) {
+  if (!value) return "Brak ocen";
+  return `${value.toFixed(1)} / 10`;
+}
+
+export default async function Home() {
+  const games = await getGames();
+  const featured = [...games]
+    .sort((a, b) => b.averageRating - a.averageRating || b.ratingsCount - a.ratingsCount)
+    .slice(0, 3);
+  const categories = [...new Set(games.map((g) => g.kategoria).filter(Boolean))].slice(0, 6);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className={styles.page}>
+      <section className={styles.hero}>
+        <div className={`container-page ${styles.heroInner}`}>
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>TWOJA BAZA GIER</p>
+            <h1 className={styles.title}>
+              Odkrywaj gry.
+              <br />
+              <span>Oceniaj. Polecaj.</span>
+            </h1>
+            <p className={styles.lead}>
+              GameBase to miejsce, w którym znajdziesz gry dodane przez społeczność,
+              sprawdzisz średnie oceny i podzielisz się własną opinią.
+            </p>
+            <div className={styles.heroActions}>
+              <Link href="/gry" className={styles.buttonPrimary}>
+                Przeglądaj katalog
+              </Link>
+              <Link href="/panel" className={styles.buttonSecondary}>
+                Dodaj grę
+              </Link>
+            </div>
+
+            <div className={styles.stats}>
+              <div className={styles.stat}>
+                <strong>{games.length}</strong>
+                <span>gier w bazie</span>
+              </div>
+              <div className={styles.stat}>
+                <strong>{categories.length}</strong>
+                <span>kategorii</span>
+              </div>
+              <div className={styles.stat}>
+                <strong>{games.reduce((s, g) => s + g.ratingsCount, 0)}</strong>
+                <span>wystawionych ocen</span>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.heroPanel}>
+            <div className={styles.panelHeader}>
+              <span className={styles.panelDot} />
+              <span className={styles.panelLabel}>Polecane przez graczy</span>
+            </div>
+            {featured.length > 0 ? (
+              <ul className={styles.featuredList}>
+                {featured.map((game, index) => (
+                  <li key={game.id}>
+                    <Link href={`/gry/${game.id}`} className={styles.featuredItem}>
+                      <span className={styles.featuredRank}>#{index + 1}</span>
+                      <div className={styles.featuredMeta}>
+                        <strong>{game.tytul}</strong>
+                        <span>{game.kategoria}</span>
+                      </div>
+                      <span className={styles.featuredScore}>
+                        ★ {game.averageRating ? game.averageRating.toFixed(1) : "—"}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className={styles.emptyPanel}>
+                <p className={styles.emptyPanelTitle}>Brak gier w bazie</p>
+                <p className={styles.emptyPanelText}>
+                  Dodaj pierwszą grę w panelu, aby zacząć budować katalog.
+                </p>
+                <Link href="/panel" className={styles.panelCta}>
+                  Przejdź do panelu →
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className={styles.section}>
+        <div className="container-page">
+          <div className={styles.sectionHead}>
+            <div>
+              <p className={styles.eyebrow}>KATALOG</p>
+              <h2 className={styles.sectionTitle}>Ostatnio dodane gry</h2>
+              <p className={styles.sectionLead}>
+                Lista jest pobierana na żywo z bazy danych.
+              </p>
+            </div>
+            <Link href="/gry" className={styles.seeAll}>
+              Zobacz wszystkie →
+            </Link>
+          </div>
+
+          {games.length > 0 ? (
+            <div className={styles.grid}>
+              {games.slice(0, 6).map((game) => (
+                <Link href={`/gry/${game.id}`} key={game.id} className={styles.card}>
+                  <div className={styles.cardTop}>
+                    <span className={styles.category}>{game.kategoria || "Inne"}</span>
+                    <span className={styles.ratingBadge}>
+                      ★ {game.averageRating ? game.averageRating.toFixed(1) : "—"}
+                    </span>
+                  </div>
+                  <h3 className={styles.cardTitle}>{game.tytul}</h3>
+                  <p className={styles.cardDesc}>
+                    {game.opis || "Brak opisu dla tej gry."}
+                  </p>
+                  <div className={styles.cardFooter}>
+                    <span className={styles.ratingCount}>
+                      {game.ratingsCount} {game.ratingsCount === 1 ? "ocena" : "ocen"}
+                    </span>
+                    <span className={styles.cardLink}>Zobacz szczegóły</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className={styles.emptyState}>
+              <div className={styles.emptyIcon}>🎮</div>
+              <h3>Nie udało się wczytać gier lub baza jest pusta</h3>
+              <p>
+                Upewnij się, że baza danych jest uruchomiona i zawiera rekordy w tabeli gier.
+                Możesz też dodać grę ręcznie z poziomu panelu.
+              </p>
+              <Link href="/panel" className={styles.buttonPrimary}>
+                Dodaj pierwszą grę
+              </Link>
+            </div>
+          )}
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }

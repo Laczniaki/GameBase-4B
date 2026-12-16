@@ -1,0 +1,131 @@
+.page {
+  min-height: calc(100vh - 72px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background: #f0f6fc;
+}
+
+.card {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border: 1px solid #dce5f0;
+  border-radius: 24px;
+  padding: 36px 32px;
+  box-shadow: 0 10px 35px rgba(40, 70, 100, 0.08);
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #6486b2;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.2;
+  color: #1e293b;
+  text-align: center;
+}
+
+.lead {
+  margin: 12px 0 28px;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #dce5f0;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field input:focus {
+  border-color: #6094e8;
+  box-shadow: 0 0 0 3px rgba(96, 148, 232, 0.12);
+  background: #fff;
+}
+
+.error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.submit {
+  margin-top: 6px;
+  min-height: 50px;
+  border: none;
+  border-radius: 12px;
+  background: #3977d5;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.submit:hover:not(:disabled) {
+  background: #2863bd;
+  transform: translateY(-1px);
+}
+
+.submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.footer {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.footer a {
+  color: #3977d5;
+  font-weight: 700;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}

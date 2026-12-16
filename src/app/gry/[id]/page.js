@@ -1,10 +1,34 @@
 
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import prisma from "../../lib/prisma";
 import { getReviews } from "./ocen/actions";
 import styles from "./game.module.css";
 
+export const dynamic = "force-dynamic";
+
+
+async function getGame(id) {
+  const gameId = Number(id);
+  if (!Number.isInteger(gameId) || gameId <= 0) return null;
+  try {
+    return await prisma.gra.findUnique({
+      where: { id: gameId },
+    });
+  } catch (error) {
+    console.error("Nie udało się pobrać gry:", error);
+    return null;
+  }
+}
+
 export default async function GamePage({ params }) {
   const { id } = await params;
+  const game = await getGame(id);
+
+  if (!game) {
+    notFound();
+  }
+
   const reviews = await getReviews(id);
 
   const average = reviews.length
@@ -21,50 +45,61 @@ export default async function GamePage({ params }) {
           ← Lista gier
         </Link>
 
-        <h1>Oceny użytkowników</h1>
-        <p className={styles.description}>
-          Sprawdź opinie innych graczy i podziel się własną.
-        </p>
-
-        <div className={styles.summary}>
-          <div>
-            <span className={styles.average}>{average}</span>
-            <span className={styles.outOf}> / 10</span>
+        <div className={styles.heroCard}>
+          <div className={styles.heroTop}>
+            <span className={styles.category}>{game.kategoria || "Inne"}</span>
           </div>
-
-          <p>Średnia ocena</p>
-          <span className={styles.count}>
-            {reviews.length} {reviews.length === 1 ? "opinia" : "opinii"}
-          </span>
+          <h1 className={styles.title}>{game.tytul}</h1>
+          <p className={styles.gameDesc}>
+            {game.opis || "Brak opisu dla tej gry."}
+          </p>
         </div>
 
-        <Link
-          href={`/gry/${id}/ocen`}
-          className={styles.button}
-        >
-          + Wystaw ocenę
-        </Link>
+        <div className={styles.summaryRow}>
+          <div className={styles.summary}>
+            <div className={styles.scoreBlock}>
+              <span className={styles.average}>{average}</span>
+              <span className={styles.outOf}>/ 10</span>
+            </div>
+            <div className={styles.summaryMeta}>
+              <p className={styles.summaryLabel}>Średnia ocena</p>
+              <span className={styles.count}>
+                na podstawie {reviews.length} {reviews.length === 1 ? "opinii" : "opinii"}
+              </span>
+            </div>
+          </div>
 
-        <h2>Opinie graczy</h2>
+          <Link href={`/gry/${id}/ocen`} className={styles.button}>
+            + Wystaw ocenę
+          </Link>
+        </div>
+
+        <div className={styles.sectionHead}>
+          <h2 className={styles.sectionTitle}>Opinie graczy</h2>
+          <span className={styles.sectionCount}>{reviews.length}</span>
+        </div>
 
         {reviews.length > 0 ? (
           <div className={styles.reviews}>
             {reviews.map((review, index) => (
               <article key={index} className={styles.review}>
                 <div className={styles.reviewHeader}>
-                  <strong>Użytkownik</strong>
-                  <span>{review.rating}/10 ★</span>
+                  <div className={styles.reviewer}>
+                    <span className={styles.avatar}>U</span>
+                    <strong>Użytkownik</strong>
+                  </div>
+                  <span className={styles.reviewScore}>
+                    <span className={styles.star}>★</span> {review.rating}/10
+                  </span>
                 </div>
-
-                <p>{review.opinion}</p>
               </article>
             ))}
           </div>
         ) : (
           <div className={styles.empty}>
-            <span>☆</span>
-            <p>Nie ma jeszcze żadnych opinii.</p>
-            <p>Bądź pierwszą osobą, która oceni tę grę!</p>
+            <span className={styles.emptyIcon}>☆</span>
+            <p className={styles.emptyTitle}>Nie ma jeszcze żadnych ocen</p>
+            <p className={styles.emptyText}>Bądź pierwszą osobą, która oceni tę grę.</p>
           </div>
         )}
       </section>
