@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./gry.module.css";
 
 const PAGE_SIZE = 18;
@@ -50,26 +50,59 @@ export default function GryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [category, setCategory] = useState("Wszystkie");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // Debounce search to avoid firing a request on every keystroke
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 350);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedQuery, category, sort]);
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
 
     async function load() {
       try {
         setLoading(true);
         setError("");
-        const res = await fetch("/api/gry", { cache: "no-store" });
+
+        const params = new URLSearchParams({
+          page: String(page),
+          pageSize: String(PAGE_SIZE),
+          sort,
+        });
+        if (debouncedQuery) params.set("q", debouncedQuery);
+        if (category && category !== "Wszystkie") params.set("category", category);
+
+        const res = await fetch(`/api/gry?${params.toString()}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           throw new Error(data.error || "Nie udało się pobrać listy gier.");
         }
         if (active) {
           setGames(Array.isArray(data.games) ? data.games : []);
+          const p = data.pagination || {};
+          setTotal(Number(p.total) || 0);
+          setTotalPages(Number(p.totalPages) || 1);
+          // If API clamped the page, sync it
+          if (p.page && p.page !== page) setPage(p.page);
         }
       } catch (e) {
+        if (e.name === "AbortError") return;
         if (active) setError(e.message || "Wystąpił błąd podczas ładowania.");
       } finally {
         if (active) setLoading(false);
@@ -79,52 +112,9 @@ export default function GryPage() {
     load();
     return () => {
       active = false;
+      controller.abort();
     };
-  }, []);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    let list = games.filter((g) => {
-      const matchesQuery =
-        !q ||
-        g.tytul?.toLowerCase().includes(q) ||
-        g.opis?.toLowerCase().includes(q) ||
-        g.kategoria?.toLowerCase().includes(q);
-      const matchesCategory =
-        category === "Wszystkie" || g.kategoria === category;
-      return matchesQuery && matchesCategory;
-    });
-
-    list.sort((a, b) => {
-      if (sort === "rating") {
-        return (Number(b.averageRating) || 0) - (Number(a.averageRating) || 0);
-      }
-      if (sort === "title") {
-        return (a.tytul || "").localeCompare(b.tytul || "", "pl");
-      }
-      // newest: higher id first (fallback)
-      return (b.id || 0) - (a.id || 0);
-    });
-
-    return list;
-  }, [games, query, category, sort]);
-
-  // Reset to first page when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [query, category, sort]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-
-  useEffect(() => {
-    if (page !== safePage) setPage(safePage);
-  }, [page, safePage]);
-
-  const paginated = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, safePage]);
+  }, [page, debouncedQuery, category, sort]);
 
   function goToPage(next) {
     const target = Math.min(Math.max(1, next), totalPages);
@@ -134,9 +124,9 @@ export default function GryPage() {
     }
   }
 
-  const pageNumbers = getPageNumbers(safePage, totalPages);
-  const rangeStart = filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const rangeEnd = Math.min(safePage * PAGE_SIZE, filtered.length);
+  const pageNumbers = getPageNumbers(page, totalPages);
+  const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * PAGE_SIZE, total);
 
   return (
     <main className={styles.page}>
@@ -202,9 +192,9 @@ export default function GryPage() {
           <span className={styles.count}>
             {loading
               ? "Ładowanie..."
-              : `Znaleziono: ${filtered.length}${filtered.length > 0 ? ` (pokazano ${rangeStart}-${rangeEnd})` : ""}`}
+              : `Znaleziono: ${total}${total > 0 ? ` (pokazano ${rangeStart}-${rangeEnd})` : ""}`}
           </span>
-          {!loading && !error && games.length > 0 && (
+          {!loading && !error && total > 0 && (
             <span className={styles.metaHint}>Dane pobrane z bazy</span>
           )}
         </div>
@@ -232,17 +222,17 @@ export default function GryPage() {
           </div>
         )}
 
-        {!loading && !error && filtered.length === 0 && (
+        {!loading && !error && games.length === 0 && (
           <div className={styles.stateBox}>
             <p className={styles.stateTitle}>
-              {games.length === 0 ? "Brak gier w bazie" : "Brak wyników"}
+              {total === 0 && !debouncedQuery && category === "Wszystkie" ? "Brak gier w bazie" : "Brak wyników"}
             </p>
             <p className={styles.stateText}>
-              {games.length === 0
+              {total === 0 && !debouncedQuery && category === "Wszystkie"
                 ? "Baza nie zawiera jeszcze żadnych gier. Dodaj pierwszą pozycję w panelu."
                 : "Spróbuj zmienić frazę wyszukiwania lub wybraną kategorię."}
             </p>
-            {games.length === 0 && (
+            {total === 0 && !debouncedQuery && category === "Wszystkie" && (
               <Link href="/panel" className={styles.stateBtn}>
                 Dodaj pierwszą grę
               </Link>
@@ -250,10 +240,10 @@ export default function GryPage() {
           </div>
         )}
 
-        {!loading && !error && filtered.length > 0 && (
+        {!loading && !error && games.length > 0 && (
           <>
             <div className={styles.grid}>
-              {paginated.map((game) => (
+              {games.map((game) => (
                 <Link href={`/gry/${game.id}`} key={game.id} className={styles.card}>
                   <div className={styles.cardTop}>
                     <span className={styles.category}>{game.kategoria || "Inne"}</span>
@@ -281,8 +271,8 @@ export default function GryPage() {
                 <button
                   type="button"
                   className={styles.pageBtn}
-                  onClick={() => goToPage(safePage - 1)}
-                  disabled={safePage === 1}
+                  onClick={() => goToPage(page - 1)}
+                  disabled={page === 1}
                   aria-label="Poprzednia strona"
                 >
                   ←
@@ -298,9 +288,9 @@ export default function GryPage() {
                       <button
                         key={p}
                         type="button"
-                        className={`${styles.pageBtn} ${p === safePage ? styles.pageBtnActive : ""}`}
+                        className={`${styles.pageBtn} ${p === page ? styles.pageBtnActive : ""}`}
                         onClick={() => goToPage(p)}
-                        aria-current={p === safePage ? "page" : undefined}
+                        aria-current={p === page ? "page" : undefined}
                       >
                         {p}
                       </button>
@@ -311,8 +301,8 @@ export default function GryPage() {
                 <button
                   type="button"
                   className={styles.pageBtn}
-                  onClick={() => goToPage(safePage + 1)}
-                  disabled={safePage === totalPages}
+                  onClick={() => goToPage(page + 1)}
+                  disabled={page === totalPages}
                   aria-label="Następna strona"
                 >
                   →
