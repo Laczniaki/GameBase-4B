@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import styles from "./gry.module.css";
 
+const PAGE_SIZE = 18;
+
 const CATEGORIES = [
   "Wszystkie",
   "Akcja",
@@ -24,6 +26,25 @@ function formatRating(value) {
   return num.toFixed(1);
 }
 
+function getPageNumbers(current, total) {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [];
+  const add = (v) => pages.push(v);
+
+  add(1);
+  const left = Math.max(2, current - 1);
+  const right = Math.min(total - 1, current + 1);
+
+  if (left > 2) add("...");
+  for (let i = left; i <= right; i++) add(i);
+  if (right < total - 1) add("...");
+  add(total);
+
+  return pages;
+}
+
 export default function GryPage() {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,6 +52,7 @@ export default function GryPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Wszystkie");
   const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     let active = true;
@@ -86,6 +108,35 @@ export default function GryPage() {
 
     return list;
   }, [games, query, category, sort]);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [query, category, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+
+  useEffect(() => {
+    if (page !== safePage) setPage(safePage);
+  }, [page, safePage]);
+
+  const paginated = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, safePage]);
+
+  function goToPage(next) {
+    const target = Math.min(Math.max(1, next), totalPages);
+    setPage(target);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  const pageNumbers = getPageNumbers(safePage, totalPages);
+  const rangeStart = filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(safePage * PAGE_SIZE, filtered.length);
 
   return (
     <main className={styles.page}>
@@ -149,7 +200,9 @@ export default function GryPage() {
 
         <div className={styles.metaBar}>
           <span className={styles.count}>
-            {loading ? "Ładowanie..." : `Znaleziono: ${filtered.length}`}
+            {loading
+              ? "Ładowanie..."
+              : `Znaleziono: ${filtered.length}${filtered.length > 0 ? ` (pokazano ${rangeStart}-${rangeEnd})` : ""}`}
           </span>
           {!loading && !error && games.length > 0 && (
             <span className={styles.metaHint}>Dane pobrane z bazy</span>
@@ -198,29 +251,75 @@ export default function GryPage() {
         )}
 
         {!loading && !error && filtered.length > 0 && (
-          <div className={styles.grid}>
-            {filtered.map((game) => (
-              <Link href={`/gry/${game.id}`} key={game.id} className={styles.card}>
-                <div className={styles.cardTop}>
-                  <span className={styles.category}>{game.kategoria || "Inne"}</span>
-                  <span className={styles.rating}>
-                    <span className={styles.star}>★</span>
-                    {formatRating(game.averageRating)}
-                    <span className={styles.ratingMax}>/10</span>
-                  </span>
+          <>
+            <div className={styles.grid}>
+              {paginated.map((game) => (
+                <Link href={`/gry/${game.id}`} key={game.id} className={styles.card}>
+                  <div className={styles.cardTop}>
+                    <span className={styles.category}>{game.kategoria || "Inne"}</span>
+                    <span className={styles.rating}>
+                      <span className={styles.star}>★</span>
+                      {formatRating(game.averageRating)}
+                      <span className={styles.ratingMax}>/10</span>
+                    </span>
+                  </div>
+
+                  <h2 className={styles.cardTitle}>{game.tytul}</h2>
+                  <p className={styles.cardDesc}>
+                    {game.opis || "Brak opisu dla tej gry."}
+                  </p>
+
+                  <div className={styles.cardFooter}>
+                    <span className={styles.cardCta}>Zobacz szczegóły →</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <nav className={styles.pagination} aria-label="Paginacja">
+                <button
+                  type="button"
+                  className={styles.pageBtn}
+                  onClick={() => goToPage(safePage - 1)}
+                  disabled={safePage === 1}
+                  aria-label="Poprzednia strona"
+                >
+                  ←
+                </button>
+
+                <div className={styles.pageNumbers}>
+                  {pageNumbers.map((p, idx) =>
+                    p === "..." ? (
+                      <span key={`dots-${idx}`} className={styles.pageDots}>
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={p}
+                        type="button"
+                        className={`${styles.pageBtn} ${p === safePage ? styles.pageBtnActive : ""}`}
+                        onClick={() => goToPage(p)}
+                        aria-current={p === safePage ? "page" : undefined}
+                      >
+                        {p}
+                      </button>
+                    )
+                  )}
                 </div>
 
-                <h2 className={styles.cardTitle}>{game.tytul}</h2>
-                <p className={styles.cardDesc}>
-                  {game.opis || "Brak opisu dla tej gry."}
-                </p>
-
-                <div className={styles.cardFooter}>
-                  <span className={styles.cardCta}>Zobacz szczegóły →</span>
-                </div>
-              </Link>
-            ))}
-          </div>
+                <button
+                  type="button"
+                  className={styles.pageBtn}
+                  onClick={() => goToPage(safePage + 1)}
+                  disabled={safePage === totalPages}
+                  aria-label="Następna strona"
+                >
+                  →
+                </button>
+              </nav>
+            )}
+          </>
         )}
       </div>
     </main>

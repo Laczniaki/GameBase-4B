@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { auth, signOut } from "../auth";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,7 +18,15 @@ export const metadata = {
   description: "Platforma do odkrywania i oceniania gier.",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const session = await auth().catch(() => null);
+  const user = session?.user;
+
+  async function handleSignOut() {
+    "use server";
+    await signOut({ redirectTo: "/" });
+  }
+
   return (
     <html
       lang="pl"
@@ -37,12 +46,36 @@ export default function RootLayout({ children }) {
               <Link href="/gry" className="nav-link">
                 Katalog gier
               </Link>
-              <Link href="/login" className="nav-link">
-                Logowanie
+              <Link href="/top" className="nav-link">
+                Top 10
               </Link>
-              <Link href="/register" className="nav-link primary">
-                Załóż konto
-              </Link>
+
+              {user ? (
+                <>
+                  <span className="user-badge" title={user.email || "Zalogowany"}>
+                    <span className="user-dot" aria-hidden="true" />
+                    <span className="user-email">{user.email}</span>
+                  </span>
+                  <form action={handleSignOut} className="logout-form">
+                    <button type="submit" className="nav-link nav-button">
+                      Wyloguj
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <span className="user-badge muted">
+                    <span className="user-dot offline" aria-hidden="true" />
+                    <span className="user-email">Niezalogowany</span>
+                  </span>
+                  <Link href="/login" className="nav-link">
+                    Logowanie
+                  </Link>
+                  <Link href="/register" className="nav-link primary">
+                    Załóż konto
+                  </Link>
+                </>
+              )}
             </nav>
           </div>
         </header>

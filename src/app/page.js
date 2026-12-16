@@ -1,5 +1,6 @@
 import Link from "next/link";
 import prisma from "./lib/prisma";
+import { syncGamesFromExternalApi } from "./lib/externalGames";
 import styles from "./home.module.css";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +43,7 @@ function formatRating(value) {
 }
 
 export default async function Home() {
+  await syncGamesFromExternalApi(1200);
   const games = await getGames();
   const featured = [...games]
     .sort((a, b) => b.averageRating - a.averageRating || b.ratingsCount - a.ratingsCount)
@@ -135,9 +137,14 @@ export default async function Home() {
                 Lista jest pobierana na żywo z bazy danych.
               </p>
             </div>
-            <Link href="/gry" className={styles.seeAll}>
-              Zobacz wszystkie →
-            </Link>
+            <div style={{display:'flex', gap:'18px', alignItems:'center', flexWrap:'wrap'}}>
+              <Link href="/top" className={styles.seeAll}>
+                Top 10 →
+              </Link>
+              <Link href="/gry" className={styles.seeAll}>
+                Zobacz wszystkie →
+              </Link>
+            </div>
           </div>
 
           {games.length > 0 ? (

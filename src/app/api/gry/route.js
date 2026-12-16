@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from '../../../auth'
 import prisma from "../../lib/prisma.js";
+import { syncGamesFromExternalApi } from "../../lib/externalGames.js";
 
 export async function POST(request) {
   try {
@@ -49,7 +50,10 @@ export async function POST(request) {
 }
 
 export async function GET(request) {
-    const games = await prisma.gra.findMany();
+    // Sync games from external API into our DB (also ensures DB records exist)
+    await syncGamesFromExternalApi(1200);
+
+    const games = await prisma.gra.findMany({ orderBy: { id: "desc" } });
     const averages = await prisma.ocena.groupBy({
         by: ["graId"],
         _avg: { wartosc: true },
