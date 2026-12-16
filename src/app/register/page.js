@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { registerAccount } from "./actions";
 
 export default function RejestracjaPage() {
   const router = useRouter();
@@ -25,8 +26,7 @@ export default function RejestracjaPage() {
     }
 
     try {
-      // TODO: ta funkcja nie istnieje, dodac pozniej jakiegos pop-upa ig
-      // setMessage("Konto utworzone!");
+      await registerAccount({ email: emailTrimmed, password: hasloTrimmed });
       router.push("/login");
     } catch (error) {
       console.error("[REJESTRACJA] Błąd:", error);
