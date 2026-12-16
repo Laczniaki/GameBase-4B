@@ -11,8 +11,9 @@
 - grid itp
 
 ## Jakub kopinski
-zrobinie systemu filtracji  rzeczu przedmiotow na podstawie x infromacji 
+zrobinie  filtracji  rzeczu przedmiotow na podstawie x infromacji 
 np rating itd
+-baza danych
 
 ## Sofiia Svietlytska
 - Zaprojektowanie wyglądu formularza.
