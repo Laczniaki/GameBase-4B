@@ -1,0 +1,139 @@
+.page {
+  min-height: calc(100vh - 72px);
+  padding: 44px 20px 60px;
+  background: #f0f6fc;
+}
+
+.card {
+  max-width: 680px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #dce5f0;
+  border-radius: 24px;
+  padding: 36px 32px;
+  box-shadow: 0 10px 35px rgba(40, 70, 100, 0.08);
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #6486b2;
+}
+
+.title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.2;
+  color: #1e293b;
+}
+
+.lead {
+  margin: 12px 0 28px;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #dce5f0;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: #6094e8;
+  box-shadow: 0 0 0 3px rgba(96, 148, 232, 0.12);
+  background: #fff;
+}
+
+.field textarea {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.message {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.submit {
+  margin-top: 6px;
+  min-height: 50px;
+  border: none;
+  border-radius: 12px;
+  background: #3977d5;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s, transform 0.2s;
+  align-self: flex-start;
+  padding: 0 28px;
+}
+
+.submit:hover:not(:disabled) {
+  background: #2863bd;
+  transform: translateY(-1px);
+}
+
+.submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.note {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #e8eef5;
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.7;
+}

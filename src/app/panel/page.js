@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import styles from "./panel.module.css";
 
 const kategorie = [
   "Akcja",
@@ -20,12 +21,14 @@ export default function DodajGre() {
   const [category, setCategory] = useState("");
   const [desc, setDesc] = useState("");
   const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
+    setIsError(false);
 
     try {
       const response = await fetch("/api/gry", {
@@ -46,11 +49,12 @@ export default function DodajGre() {
         throw new Error(data.error || "Nie udało się dodać gry.");
       }
 
-      setMessage("Gra została dodana!");
+      setMessage("Gra została dodana do bazy.");
       setTitle("");
       setCategory("");
       setDesc("");
     } catch (error) {
+      setIsError(true);
       setMessage(error.message);
     } finally {
       setLoading(false);
@@ -58,43 +62,74 @@ export default function DodajGre() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="text"
-        placeholder="Tytuł gry"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        required
-      />
+    <main className={styles.page}>
+      <div className={styles.card}>
+        <p className={styles.eyebrow}>PANEL</p>
+        <h1 className={styles.title}>Dodaj nową grę</h1>
+        <p className={styles.lead}>
+          Uzupełnij informacje o grze. Po zapisaniu pojawi się ona w katalogu GameBase.
+        </p>
 
-      <select
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-        required
-      >
-        <option value="" disabled>
-          Wybierz kategorię
-        </option>
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.field}>
+            <label htmlFor="title">Tytuł gry</label>
+            <input
+              id="title"
+              type="text"
+              placeholder="np. The Witcher 3: Wild Hunt"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
 
-        {kategorie.map((kat) => (
-          <option key={kat} value={kat}>
-            {kat}
-          </option>
-        ))}
-      </select>
+          <div className={styles.field}>
+            <label htmlFor="category">Kategoria</label>
+            <select
+              id="category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              required
+            >
+              <option value="" disabled>
+                Wybierz kategorię
+              </option>
 
-      <textarea
-        placeholder="Opis gry"
-        value={desc}
-        onChange={(e) => setDesc(e.target.value)}
-        required
-      />
+              {kategorie.map((kat) => (
+                <option key={kat} value={kat}>
+                  {kat}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      <button type="submit" disabled={loading}>
-        {loading ? "Dodawanie..." : "Dodaj grę"}
-      </button>
+          <div className={styles.field}>
+            <label htmlFor="desc">Opis</label>
+            <textarea
+              id="desc"
+              placeholder="Krótki opis gry..."
+              value={desc}
+              onChange={(e) => setDesc(e.target.value)}
+              required
+            />
+          </div>
 
-      {message && <p>{message}</p>}
-    </form>
+          {message && (
+            <p className={`${styles.message} ${isError ? styles.error : styles.success}`}>
+              {message}
+            </p>
+          )}
+
+          <button type="submit" disabled={loading} className={styles.submit}>
+            {loading ? "Dodawanie..." : "Dodaj grę"}
+          </button>
+        </form>
+
+        <p className={styles.note}>
+          Dodawanie gier wymaga uprawnień administratora. Jeśli nie jesteś zalogowany jako admin,
+          API zwróci błąd autoryzacji.
+        </p>
+      </div>
+    </main>
   );
 }

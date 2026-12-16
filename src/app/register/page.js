@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { registerAccount } from "./actions";
+import styles from "./register.module.css";
 
 export default function RejestracjaPage() {
   const router = useRouter();
@@ -37,27 +39,50 @@ export default function RejestracjaPage() {
   }
 
   return (
-    <main>
-      <h1>Rejestracja</h1>
+    <main className={styles.page}>
+      <div className={styles.card}>
+        <p className={styles.eyebrow}>DOŁĄCZ DO GAMEBASE</p>
+        <h1 className={styles.title}>Załóż konto</h1>
+        <p className={styles.lead}>
+          Utwórz konto, aby oceniać gry i dodawać nowe pozycje do bazy.
+        </p>
 
-      {blad && <p>{blad}</p>}
+        {blad && <p className={styles.error}>{blad}</p>}
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email</label>
-          <input value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </div>
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.field}>
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="twoj@email.pl"
+              required
+            />
+          </div>
 
-        <div>
-          <label>Hasło</label>
-          <input value={haslo} onChange={(e) => setHaslo(e.target.value)} type="password" required />
-        </div>
+          <div className={styles.field}>
+            <label htmlFor="haslo">Hasło</label>
+            <input
+              id="haslo"
+              value={haslo}
+              onChange={(e) => setHaslo(e.target.value)}
+              type="password"
+              placeholder="Minimum kilka znaków"
+              required
+            />
+          </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Rejestrowanie..." : "Zarejestruj się"}
-        </button>
-      </form>
+          <button type="submit" disabled={loading} className={styles.submit}>
+            {loading ? "Rejestrowanie..." : "Zarejestruj się"}
+          </button>
+        </form>
 
+        <p className={styles.footer}>
+          Masz już konto? <Link href="/login">Zaloguj się</Link>
+        </p>
+      </div>
     </main>
   );
 }

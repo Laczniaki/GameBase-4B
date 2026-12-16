@@ -3,6 +3,8 @@
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import styles from "./login.module.css";
 
 export default function LogowaniePage() {
   const router = useRouter();
@@ -46,38 +48,50 @@ export default function LogowaniePage() {
   }
 
   return (
-    <main>
-      <h1>Logowanie</h1>
+    <main className={styles.page}>
+      <div className={styles.card}>
+        <p className={styles.eyebrow}>WITAJ PONOWNIE</p>
+        <h1 className={styles.title}>Zaloguj się</h1>
+        <p className={styles.lead}>
+          Zaloguj się, aby dodawać gry i wystawiać oceny.
+        </p>
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="username"
-            required
-          />
-        </div>
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.field}>
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              placeholder="twoj@email.pl"
+              required
+            />
+          </div>
 
-        <div>
-          <label htmlFor="haslo">Hasło</label>
-          <input
-            id="haslo"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </div>
+          <div className={styles.field}>
+            <label htmlFor="haslo">Hasło</label>
+            <input
+              id="haslo"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Twoje hasło"
+              required
+            />
+          </div>
 
-        {blad && <p role="alert">{blad}</p>}
+          {blad && <p role="alert" className={styles.error}>{blad}</p>}
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Logowanie..." : "Zaloguj się"}
-        </button>
-      </form>
+          <button type="submit" disabled={loading} className={styles.submit}>
+            {loading ? "Logowanie..." : "Zaloguj się"}
+          </button>
+        </form>
+
+        <p className={styles.footer}>
+          Nie masz konta? <Link href="/register">Zarejestruj się</Link>
+        </p>
+      </div>
     </main>
   );
 }

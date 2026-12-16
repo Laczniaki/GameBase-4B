@@ -1,24 +1,28 @@
-
-import { createReview } from "./actions";
+import Link from "next/link";
+import { createReview, getUserReview } from "./actions";
 import styles from "./review.module.css";
+
+export const dynamic = "force-dynamic";
 
 export default async function ReviewPage({ params }) {
   const { id } = await params;
+  const existing = await getUserReview(id);
 
   return (
     <main className={styles.container}>
       <section className={styles.card}>
-        <a href={`/gry/${id}`} className={styles.back}>
+        <Link href={`/gry/${id}`} className={styles.back}>
           ← Powrót do gry
-        </a>
+        </Link>
 
         <div className={styles.header}>
           <span className={styles.icon}>★</span>
-          <p className={styles.subtitle}>TWOJA OPINIA MA ZNACZENIE</p>
-          <h1>Oceń grę</h1>
+          <p className={styles.subtitle}>TWOJA OCENA</p>
+          <h1>{existing ? "Zmień swoją ocenę" : "Oceń grę"}</h1>
           <p className={styles.description}>
-            Podziel się swoją opinią i pomóż innym
-            użytkownikom wybrać grę.
+            {existing
+              ? `Twoja obecna ocena to ${existing.rating}/10. Możesz ją zmienić w dowolnym momencie.`
+              : "Wybierz ocenę od 1 do 10. Twoja opinia pomoże innym graczom."}
           </p>
         </div>
 
@@ -32,7 +36,7 @@ export default async function ReviewPage({ params }) {
               id="rating"
               name="rating"
               required
-              defaultValue=""
+              defaultValue={existing ? String(existing.rating) : ""}
             >
               <option value="" disabled>
                 Wybierz ocenę od 1 do 10
@@ -46,26 +50,15 @@ export default async function ReviewPage({ params }) {
             </select>
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor="opinion">Twoja opinia</label>
-
-            <textarea
-              id="opinion"
-              name="opinion"
-              placeholder="Co podobało Ci się w grze? Co można poprawić?"
-              rows={5}
-              maxLength={1000}
-              required
-            />
-          </div>
-
           <button type="submit" className={styles.submit}>
-            Opublikuj ocenę →
+            {existing ? "Zapisz nową ocenę →" : "Wystaw ocenę →"}
           </button>
         </form>
 
         <p className={styles.footer}>
-          Dziękujemy za podzielenie się opinią!
+          {existing
+            ? "Nowa ocena zastąpi poprzednią."
+            : "Aby wystawić ocenę, musisz być zalogowany."}
         </p>
       </section>
     </main>
