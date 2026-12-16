@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:seed": "node --experimental-default-type=module scripts/import-games.mjs"
+    "db:seed": "node --experimental-default-type=module scripts/import-games.mjs",
+    "build": "npx prisma generate && next build"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
