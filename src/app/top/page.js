@@ -9,38 +9,38 @@ async function getTopGames() {
   try {
     await syncGamesFromExternalApi(1200);
 
-    const games = await prisma.gra.findMany({
-      include: {
-        oceny: {
-          select: { wartosc: true },
-        },
-      },
+    // Aggregate in DB, take top 10, then fetch only those games.
+    const topAgg = await prisma.ocena.groupBy({
+      by: ["graId"],
+      _avg: { wartosc: true },
+      _count: { wartosc: true },
+      orderBy: [
+        { _avg: { wartosc: "desc" } },
+        { _count: { wartosc: "desc" } },
+      ],
+      take: 10,
     });
 
-    const ranked = games
-      .map((game) => {
-        const count = game.oceny.length;
-        const avg = count
-          ? game.oceny.reduce((sum, r) => sum + r.wartosc, 0) / count
-          : 0;
+    if (topAgg.length === 0) return [];
+
+    const ids = topAgg.map((a) => a.graId);
+    const games = await prisma.gra.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, tytul: true, kategoria: true, opis: true },
+    });
+    const gameMap = new Map(games.map((g) => [g.id, g]));
+
+    return topAgg
+      .map((a) => {
+        const game = gameMap.get(a.graId);
+        if (!game) return null;
         return {
-          id: game.id,
-          tytul: game.tytul,
-          kategoria: game.kategoria,
-          opis: game.opis,
-          averageRating: avg,
-          ratingsCount: count,
+          ...game,
+          averageRating: a._avg.wartosc ?? 0,
+          ratingsCount: a._count.wartosc ?? 0,
         };
       })
-      .sort(
-        (a, b) =>
-          b.averageRating - a.averageRating ||
-          b.ratingsCount - a.ratingsCount ||
-          a.tytul.localeCompare(b.tytul, "pl")
-      )
-      .slice(0, 10);
-
-    return ranked;
+      .filter(Boolean);
   } catch (error) {
     console.error("Nie udało się pobrać top gier:", error);
     return [];

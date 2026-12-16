@@ -36,6 +36,7 @@ export async function POST(request) {
         kategoria: category,
         opis: desc.trim(),
       },
+      select: { id: true, tytul: true, kategoria: true, opis: true },
     });
 
     return NextResponse.json(gra, { status: 201 });
@@ -49,23 +50,34 @@ export async function POST(request) {
   }
 }
 
-export async function GET(request) {
+export async function GET() {
     // Sync games from external API into our DB (also ensures DB records exist)
     await syncGamesFromExternalApi(1200);
 
-    const games = await prisma.gra.findMany({ orderBy: { id: "desc" } });
-    const averages = await prisma.ocena.groupBy({
+    const [games, averages] = await Promise.all([
+      prisma.gra.findMany({
+        orderBy: { id: "desc" },
+        select: { id: true, tytul: true, kategoria: true, opis: true },
+      }),
+      prisma.ocena.groupBy({
         by: ["graId"],
         _avg: { wartosc: true },
-    });
+        _count: { wartosc: true },
+      }),
+    ]);
 
     const averageMap = new Map(
-        averages.map((a) => [a.graId, a._avg.wartosc])
+        averages.map((a) => [a.graId, { avg: a._avg.wartosc ?? 0, count: a._count.wartosc ?? 0 }])
     );
-    const result = games.map((game) => ({
-        ...game,
-        averageRating: averageMap.get(game.id) ?? 0,
-    }));
+
+    const result = games.map((game) => {
+        const stats = averageMap.get(game.id);
+        return {
+            ...game,
+            averageRating: stats?.avg ?? 0,
+            ratingsCount: stats?.count ?? 0,
+        };
+    });
 
     return NextResponse.json(
         { games: result },

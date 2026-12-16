@@ -8,27 +8,28 @@ export const dynamic = "force-dynamic";
 
 async function getGames() {
   try {
-    const games = await prisma.gra.findMany({
-      include: {
-        oceny: {
-          select: { wartosc: true },
-        },
-      },
-      orderBy: { id: "desc" },
-    });
+    const [games, averages] = await Promise.all([
+      prisma.gra.findMany({
+        orderBy: { id: "desc" },
+        select: { id: true, tytul: true, kategoria: true, opis: true },
+      }),
+      prisma.ocena.groupBy({
+        by: ["graId"],
+        _avg: { wartosc: true },
+        _count: { wartosc: true },
+      }),
+    ]);
+
+    const avgMap = new Map(
+      averages.map((a) => [a.graId, { avg: a._avg.wartosc ?? 0, count: a._count.wartosc ?? 0 }])
+    );
 
     return games.map((game) => {
-      const count = game.oceny.length;
-      const avg = count
-        ? game.oceny.reduce((sum, r) => sum + r.wartosc, 0) / count
-        : 0;
+      const stats = avgMap.get(game.id);
       return {
-        id: game.id,
-        tytul: game.tytul,
-        kategoria: game.kategoria,
-        opis: game.opis,
-        averageRating: avg,
-        ratingsCount: count,
+        ...game,
+        averageRating: stats?.avg ?? 0,
+        ratingsCount: stats?.count ?? 0,
       };
     });
   } catch (error) {
